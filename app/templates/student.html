@@ -6,6 +6,9 @@
   <meta name="color-scheme" content="light">
   <title>Тестирование · Control Test</title>
   <link rel="stylesheet" href="/static/student.css">
+  {% if request.query_params.get('from') == 'teacher' %}
+  <link rel="stylesheet" href="/static/service-navigation.css">
+  {% endif %}
   <script src="/static/student.js" defer></script>
 </head>
 <body>
@@ -15,6 +18,11 @@
     <div class="connection" id="connection" data-state="idle" role="status"><span class="dot" aria-hidden="true"></span><span id="connectionText">Локальная сеть</span></div>
   </header>
   <main>
+    {% if request.query_params.get('from') == 'teacher' %}
+    <nav class="service-nav" aria-label="Возврат">
+      <a href="/teacher"><span aria-hidden="true">←</span>&nbsp;Панель преподавателя</a>
+    </nav>
+    {% endif %}
     <div class="intro"><p class="eyebrow">Рабочее место студента</p><h1 id="pageTitle">Всё готово. Начнём?</h1><p class="muted" id="pageDescription">Представьтесь, чтобы присоединиться к тестированию.</p></div>
     <div class="offline-banner" id="offlineBanner" hidden role="status"><p>Связь с сервером потеряна. Подключаемся снова…</p><button type="button" id="retryBtn">Повторить сейчас</button></div>
     <div class="layout">

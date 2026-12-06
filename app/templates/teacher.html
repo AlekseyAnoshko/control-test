@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Панель преподавателя</title>
+<link rel="stylesheet" href="/static/service-navigation.css">
 <style>
   :root {
     color-scheme: dark;
@@ -17,7 +18,12 @@
   * { box-sizing:border-box; }
   body { margin:0; background:var(--page); color:var(--text); line-height:1.45; }
   .wrap { max-width:1440px; margin:auto; padding:16px; }
-  h1 { margin:0 0 12px; font-size:1.5rem; }
+  .teacher-header {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:8px 16px; margin-bottom:12px;
+    --nav-border:var(--border); --nav-hover:var(--surface);
+  }
+  h1 { margin:0; font-size:1.5rem; }
   h2 { margin:0 0 12px; font-size:1.125rem; }
   h3 { margin:0; font-size:.9375rem; }
   p { margin:0; }
@@ -50,7 +56,6 @@
   .counter { font-weight:700; }
   .ready { color:#86efac; }
   .notready { color:#fde047; }
-  .student-heading { justify-content:space-between; }
   #studentList {
     list-style:none; margin:0; padding:0; max-height:5rem; overflow:auto;
   }
@@ -99,7 +104,13 @@
 </head>
 <body>
 <main class="wrap">
-  <h1>Панель преподавателя</h1>
+  <header class="teacher-header">
+    <h1>Панель преподавателя</h1>
+    <nav class="service-nav" aria-label="Страницы сервиса">
+      <a href="/students">Подключения студентов</a>
+      <a href="/?from=teacher">Страница студента</a>
+    </nav>
+  </header>
   <div class="dashboard">
     <section class="card" aria-labelledby="testHeading">
       <h2 id="testHeading">Подготовка теста</h2>
@@ -138,10 +149,7 @@
         </div>
       </div>
       <div class="group">
-        <div class="actions student-heading">
-          <h3 id="connectedHeading">Подключённые студенты</h3>
-          <a href="/students" target="_blank" rel="noopener">Подробности подключений</a>
-        </div>
+        <h3 id="connectedHeading">Подключённые студенты</h3>
         <ul id="studentList" tabindex="0" aria-labelledby="connectedHeading"></ul>
         <p class="empty-students muted">Пока никто не подключился.</p>
       </div>

@@ -1,0 +1,27 @@
+.service-nav {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+}
+
+.service-nav a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding:6px 12px;
+  border:1px solid var(--nav-border, #858985);
+  border-radius:8px;
+  color:inherit;
+  text-decoration:none;
+  font-weight:600;
+}
+
+.service-nav a:hover {
+  background:var(--nav-hover, #e9ebe5);
+}
+
+.service-nav a:focus-visible {
+  outline:2px solid currentColor;
+  outline-offset:3px;
+}
