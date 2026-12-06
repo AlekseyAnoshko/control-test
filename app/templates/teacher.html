@@ -245,9 +245,18 @@ function handleStatus(event) {
   const data = JSON.parse(event.data);
   if (data.type === 'status') {
     currentQuestionIndex = data.current_index;
-    reportReady = Boolean(data.test_finished);
+    const reportStatus = data.report_status ?? (data.test_finished && !('report_status' in data) ? 'ready' : null);
+    reportReady = reportStatus === 'ready';
     document.getElementById('exportReportBtn').disabled = !reportReady || reportBusy;
-    document.getElementById('reportStatus').textContent = data.test_finished ? `Отчёт готов: ${data.test_filename || 'Тест.gift'}` : 'Отчёт станет доступен после завершения теста.';
+    const reportMessages = {
+      preparing: 'Формируем отчёт…',
+      ready: `Отчёт готов: ${data.test_filename || 'Тест.gift'}`,
+      error: 'Не удалось сформировать отчёт.'
+    };
+    if (!reportBusy) {
+      document.getElementById('reportStatus').textContent =
+        reportMessages[reportStatus] || 'Отчёт станет доступен после завершения теста.';
+    }
     secondsInput.disabled = data.test_started;
     secondsBtn.disabled = data.test_started;
     if (!secondsDirty || data.test_started) secondsInput.value = data.question_seconds;
@@ -392,7 +401,7 @@ document.getElementById('exportReportBtn').addEventListener('click', async () =>
   const message = document.getElementById('reportStatus');
   button.disabled = true;
   reportBusy = true;
-  message.textContent = 'Готовим отчёт…';
+  message.textContent = 'Скачиваем отчёт…';
   try {
     const response = await fetch('/api/results/report.docx');
     if (!response.ok) {

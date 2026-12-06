@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
+import logging
 from decimal import Decimal, InvalidOperation
 import re
 import uuid
@@ -37,6 +38,9 @@ from app import wifi_access, ai_warning
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+logger = logging.getLogger(__name__)
+
+
 @asynccontextmanager
 async def lifespan(app):
     wifi_access.reset_session()
@@ -45,11 +49,11 @@ async def lifespan(app):
     wifi_task.cancel()
     with suppress(asyncio.CancelledError):
         await wifi_task
-    task = state.timer_task
-    if task is not None:
-        task.cancel()
-        with suppress(asyncio.CancelledError):
-            await task
+    for task in (state.timer_task, state.report_task):
+        if task is not None:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
 
 
 app = FastAPI(title="Control Test", lifespan=lifespan)
@@ -250,6 +254,8 @@ class AppState:
         self.test_filename: str = ""
         self.started_at: datetime | None = None
         self.finished_at: datetime | None = None
+        self.report_task: asyncio.Task[tuple[bytes, str] | None] | None = None
+        self.report_status: str | None = None
         self.participant_ids: set[str] = set()
         self.question_seconds: int = 60
         self.deadline: float | None = None
@@ -288,6 +294,8 @@ def reset_participants():
     state.answers = {}
     state.progress = {}
     state.participant_ids = set()
+    state.report_task = None
+    state.report_status = None
     wifi_access.reset_session()
     for info in state.students.values():
         wifi_access.remember(info.get('ip', ''), info.get('name', ''))
@@ -300,6 +308,7 @@ async def notify_teachers() -> None:
         "expected": state.expected,
         "test_started": state.test_started,
         "test_finished": state.test_finished,
+        "report_status": state.report_status,
         "questions_loaded": len(state.questions),
         "test_filename": state.test_filename,
         "current_index": state.current_index,
@@ -381,6 +390,8 @@ def finish_or_schedule():
         state.test_started = False
         state.test_finished = True
         state.finished_at = datetime.now(timezone.utc)
+        state.report_status = "preparing"
+        state.report_task = asyncio.create_task(prepare_report(state, report_snapshot()))
     else:
         schedule_question_timer()
 
@@ -524,27 +535,48 @@ async def get_results():
     return {"results": rows, "total_questions": len(state.questions)}
 
 
+def report_snapshot() -> dict:
+    total = len(state.questions)
+    rows = []
+    for sid, info in state.students.items():
+        if sid not in state.participant_ids:
+            continue
+        answers = state.answers.get(sid, {})
+        answered = sum(q.id in answers for q in state.questions)
+        correct = sum(q.id in answers and q.check(answers[q.id]) for q in state.questions)
+        rows.append({"name": info["name"], "answered": answered, "correct": correct,
+                     "incorrect": total - correct, "unanswered": total - answered,
+                     "percent": 100 * correct / total if total else 0})
+    return {"test_filename": state.test_filename or "Тест.gift", "started_at": state.started_at,
+            "finished_at": state.finished_at, "question_seconds": state.question_seconds,
+            "total_questions": total, "students": rows}
+
+
+async def prepare_report(owner: AppState, snapshot: dict) -> tuple[bytes, str] | None:
+    try:
+        content = await run_in_threadpool(build_report, snapshot)
+        result = content, "Отчёт " + Path(snapshot["test_filename"]).stem + ".docx"
+    except Exception:
+        logger.exception("Не удалось сформировать отчёт DOCX")
+        result = None
+
+    async with owner.lock:
+        if owner is state and owner.report_task is asyncio.current_task():
+            owner.report_status = "ready" if result is not None else "error"
+            await notify_teachers()
+    return result
+
+
 @app.get("/api/results/report.docx")
 async def download_report():
     async with state.lock:
-        if not state.test_finished:
+        task = state.report_task
+        if task is None:
             return JSONResponse({"ok": False, "error": "Отчёт доступен после завершения тестирования"}, status_code=409)
-        total = len(state.questions)
-        rows = []
-        for sid, info in state.students.items():
-            if sid not in state.participant_ids:
-                continue
-            answers = state.answers.get(sid, {})
-            answered = sum(q.id in answers for q in state.questions)
-            correct = sum(q.id in answers and q.check(answers[q.id]) for q in state.questions)
-            rows.append({"name": info["name"], "answered": answered, "correct": correct,
-                         "incorrect": total - correct, "unanswered": total - answered,
-                         "percent": 100 * correct / total if total else 0})
-        snapshot = {"test_filename": state.test_filename or "Тест.gift", "started_at": state.started_at,
-                    "finished_at": state.finished_at, "question_seconds": state.question_seconds,
-                    "total_questions": total, "students": rows}
-    content = await run_in_threadpool(build_report, snapshot)
-    filename = "Отчёт " + Path(snapshot["test_filename"]).stem + ".docx"
+    report = await asyncio.shield(task)
+    if report is None:
+        return JSONResponse({"ok": False, "error": "Не удалось сформировать отчёт"}, status_code=500)
+    content, filename = report
     return Response(content, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                     headers={"Content-Disposition": "attachment; filename=report.docx; filename*=UTF-8''" + quote(filename, safe=''),
                              "Cache-Control": "no-store"})
