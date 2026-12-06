@@ -5,69 +5,188 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Панель преподавателя</title>
 <style>
-  body { font-family: -apple-system, Arial, sans-serif; background:#0f172a; color:#e2e8f0;
-         margin:0; padding:2rem; }
-  .wrap { max-width:700px; margin:0 auto; }
-  h1 { font-size:1.5rem; }
-  h2 { font-size:1.1rem; margin-top:0; }
-  .card { background:#1e293b; padding:1.5rem; border-radius:12px; margin-bottom:1.5rem;
-          box-shadow: 0 10px 30px rgba(0,0,0,.4); }
-  label { display:block; margin-bottom:.5rem; color:#94a3b8; }
-  input[type=number] { width:120px; padding:.6rem; border-radius:8px; border:1px solid #334155;
-          background:#0f172a; color:#e2e8f0; font-size:1rem; margin-right:.5rem; }
-  input[type=file] { color:#e2e8f0; margin-bottom:.75rem; display:block; }
-  button { padding:.75rem 1.25rem; border:none; border-radius:8px; background:#2563eb;
-           color:white; font-size:1rem; cursor:pointer; margin-right:.5rem; margin-top:.5rem; }
-  button.secondary { background:#475569; }
-  button.danger { background:#dc2626; }
-  button:disabled { background:#334155; color:#64748b; cursor:not-allowed; }
-  .counter { font-size:2.5rem; font-weight:bold; }
-  .counter span { color:#64748b; font-size:1.5rem; }
-  .ready { color:#4ade80; }
-  .notready { color:#facc15; }
-  ul#studentList { list-style:none; padding:0; max-height:200px; overflow-y:auto; }
-  ul#studentList li { padding:.4rem .6rem; border-bottom:1px solid #334155; }
-  table { width:100%; border-collapse:collapse; margin-top:.5rem; }
-  th, td { text-align:left; padding:.5rem; border-bottom:1px solid #334155; }
-  .badge { padding:.2rem .5rem; border-radius:6px; font-size:.85rem; }
-  .badge.uploaded { background:#14532d; color:#4ade80; }
-  .badge.missing { background:#450a0a; color:#f87171; }
-  .connection-card { background:#fff; color:#151515; box-shadow:none; }
-  .connection-layout { display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
-  .qr-button { background:#fff; color:#151515; border:1px solid #d5d8d1; padding:12px; margin:0; }
-  .qr-button:hover { background:#f3f5ef; }
-  .qr-button img { display:block; width:180px; height:180px; max-width:100%; }
-  .qr-caption { display:block; margin-top:8px; font-size:13px; }
-  .connection-details { flex:1; min-width:210px; overflow-wrap:anywhere; }
-  .connection-details p { line-height:1.6; }
-  .student-address { color:#151515; font-weight:600; font-size:18px; }
+  :root {
+    color-scheme: dark;
+    --page:#0f172a;
+    --surface:#1e293b;
+    --border:#475569;
+    --text:#e2e8f0;
+    --muted:#c0ccdc;
+    font-family:system-ui, sans-serif;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--text); line-height:1.45; }
+  .wrap { max-width:1440px; margin:auto; padding:16px; }
+  h1 { margin:0 0 12px; font-size:1.5rem; }
+  h2 { margin:0 0 12px; font-size:1.125rem; }
+  h3 { margin:0; font-size:.9375rem; }
+  p { margin:0; }
+  a { color:#bfdbfe; overflow-wrap:anywhere; }
+  :focus-visible { outline:2px solid #93c5fd; outline-offset:3px; }
+  .dashboard { display:grid; gap:12px; }
+  .card {
+    min-width:0; padding:16px; border:1px solid var(--border);
+    border-radius:12px; background:var(--surface);
+  }
+  .group { display:grid; gap:8px; }
+  .group + .group { border-top:1px solid var(--border); margin-top:12px; padding-top:12px; }
+  .actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .muted, label { color:var(--muted); }
+  .muted { font-size:.875rem; overflow-wrap:anywhere; }
+  input[type=number] {
+    width:6rem; padding:8px; border:1px solid var(--border); border-radius:8px;
+    background:var(--page); color:var(--text); font:inherit;
+  }
+  input[type=file] { min-width:0; max-width:100%; flex:1 1 15rem; font:inherit; }
+  button, input::file-selector-button {
+    min-height:40px; padding:7px 12px; border:1px solid transparent; border-radius:8px;
+    background:#1d4ed8; color:white; font:inherit; cursor:pointer;
+  }
+  input::file-selector-button, button.secondary { background:#475569; }
+  button.danger { background:#b91c1c; }
+  button:hover:not(:disabled), input::file-selector-button:hover { filter:brightness(1.15); }
+  button:disabled { background:#334155; color:#c0ccdc; cursor:not-allowed; }
+  .counter, #teacherTimer, table { font-variant-numeric:tabular-nums; }
+  .counter { font-weight:700; }
+  .ready { color:#86efac; }
+  .notready { color:#fde047; }
+  .student-heading { justify-content:space-between; }
+  #studentList {
+    list-style:none; margin:0; padding:0; max-height:5rem; overflow:auto;
+  }
+  #studentList:empty { display:none; }
+  #studentList:empty + .empty-students { display:block; }
+  .empty-students { display:none; }
+  #studentList li { padding:2px 0; overflow-wrap:anywhere; }
+  .results-card { display:flex; flex-direction:column; gap:8px; min-height:0; }
+  .results-card h2 { margin-bottom:0; }
+  .results-scroll { overflow:auto; max-height:20rem; min-height:0; }
+  table { width:100%; border-collapse:separate; border-spacing:0; }
+  th, td {
+    text-align:left; padding:6px 8px; border-bottom:1px solid var(--border);
+    overflow-wrap:anywhere; font-size:.875rem;
+  }
+  th { position:sticky; top:0; background:var(--surface); }
+  .badge { padding:3px 8px; border-radius:6px; font-size:.875rem; }
+  .badge.uploaded { background:#14532d; color:#86efac; }
+  .badge.missing { background:#450a0a; color:#fecaca; }
+  .connection-layout { display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+  .qr-button { color:#151515; background:#fff; padding:8px; }
+  .qr-button img { display:block; width:112px; height:auto; }
+  .qr-caption { display:block; margin-top:4px; font-size:.875rem; }
+  .connection-details { flex:1 1 13rem; min-width:0; }
+  .student-address { font-weight:600; }
+  .qr-dialog .student-address { color:#151515; }
   .qr-dialog { box-sizing:border-box; width:min(92vw,760px); max-height:94vh; overflow:auto; border:0; border-radius:16px; padding:24px; background:#fff; color:#151515; text-align:center; }
   .qr-dialog::backdrop { background:rgba(0,0,0,.7); }
   .qr-dialog img { display:block; width:min(100%,520px); height:auto; margin:0 auto; }
   .qr-dialog button { background:#181818; color:#fff; }
   .qr-dialog p { overflow-wrap:anywhere; }
-  @media(max-width:480px) { body { padding:1rem; } .connection-layout { justify-content:center; } .connection-details { min-width:0; width:100%; flex-basis:100%; } }
+  @media (min-width:880px) {
+    .dashboard { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width:1100px) and (min-height:720px) {
+    .wrap { height:100dvh; display:flex; flex-direction:column; }
+    .dashboard { flex:1; grid-template-rows:auto minmax(min-content, 1fr); }
+    .results-scroll { flex:1 1 6rem; max-height:none; }
+  }
+  @media (max-width:600px) {
+    .wrap, .card { padding:12px; }
+    button, input::file-selector-button { min-height:44px; }
+    th, td { padding-inline:4px; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
   <h1>Панель преподавателя</h1>
-  <p><a href="/students" target="_blank" rel="noopener" style="color:#e2e8f0">Подключения студентов →</a></p>
-
-  <section class="card connection-card" aria-labelledby="connectionHeading">
-    <h2 id="connectionHeading">Подключение студентов</h2>
-    <div class="connection-layout">
-      <button type="button" class="qr-button" id="enlargeWifiQr" aria-label="Увеличить QR-код подключения к Wi-Fi">
-        <img id="wifiQrImage" src="/static/control-test-wifi-qr.png" alt="QR-код подключения к Wi-Fi control-test с паролем" width="180" height="180">
-        <span class="qr-caption">Нажмите, чтобы увеличить</span>
-      </button>
-      <div class="connection-details">
-        <p><strong>1. Подключитесь к Wi-Fi control-test.</strong><br>Отсканируйте QR-код камерой телефона. Пароль уже включён.</p>
-        <p><strong>2. Откройте страницу тестирования.</strong><br><a class="student-address" href="http://test.int:8000/" target="_blank" rel="noopener">http://test.int:8000/</a></p>
-        <p id="wifiQrMissing" role="status" hidden>QR-код не найден. Сохраните изображение как app/static/control-test-wifi-qr.png на ноутбуке и обновите страницу.</p>
+  <div class="dashboard">
+    <section class="card" aria-labelledby="testHeading">
+      <h2 id="testHeading">Подготовка теста</h2>
+      <div class="group">
+        <label for="giftFile">Файл теста GIFT (.gift или .txt)</label>
+        <div class="actions">
+          <input type="file" id="giftFile" accept=".gift,.txt" aria-describedby="uploadMessage">
+          <button id="uploadBtn">Загрузить тест</button>
+        </div>
+        <div class="actions">
+          <span class="badge missing" id="questionsBadge">Тест не загружен</span>
+          <p id="uploadMessage" class="muted" role="status">Выберите файл и загрузите тест.</p>
+        </div>
       </div>
-    </div>
-  </section>
+      <div class="group">
+        <label for="questionSeconds">Время на один вопрос, секунд</label>
+        <div class="actions">
+          <input type="number" id="questionSeconds" min="1" max="3600" step="1" value="60" aria-describedby="timerHelp">
+          <button id="saveQuestionSeconds" class="secondary">Сохранить время</button>
+        </div>
+        <p id="timerHelp" class="muted">У каждого студента свой таймер. После ответа или истечения времени откроется следующий вопрос. Пропуск считается ошибкой. Время можно изменить до старта.</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="connectionHeading">
+      <h2 id="connectionHeading">Подключение студентов</h2>
+      <div class="connection-layout group">
+        <button type="button" class="qr-button" id="enlargeWifiQr" aria-label="Увеличить QR-код подключения к Wi-Fi">
+          <img id="wifiQrImage" src="/static/control-test-wifi-qr.png" alt="QR-код подключения к Wi-Fi control-test с паролем" width="112" height="112">
+          <span class="qr-caption">Увеличить QR</span>
+        </button>
+        <div class="connection-details group">
+          <p><strong>1.</strong> Отсканируйте QR-код для подключения к Wi-Fi <strong>control-test</strong>. Пароль включён в код.</p>
+          <p><strong>2.</strong> Откройте <a class="student-address" href="http://test.int:8000/" target="_blank" rel="noopener">http://test.int:8000/</a></p>
+          <p id="wifiQrMissing" class="muted" role="status" hidden>QR-код не найден. Сохраните изображение как app/static/control-test-wifi-qr.png на ноутбуке и обновите страницу.</p>
+        </div>
+      </div>
+      <div class="group">
+        <div class="actions student-heading">
+          <h3 id="connectedHeading">Подключённые студенты</h3>
+          <a href="/students" target="_blank" rel="noopener">Подробности подключений</a>
+        </div>
+        <ul id="studentList" tabindex="0" aria-labelledby="connectedHeading"></ul>
+        <p class="empty-students muted">Пока никто не подключился.</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="sessionHeading">
+      <h2 id="sessionHeading">Управление тестом</h2>
+      <div class="group">
+        <label for="expectedInput">Количество студентов в аудитории</label>
+        <div class="actions">
+          <input type="number" id="expectedInput" min="0" value="0">
+          <button id="setBtn" class="secondary">Задать</button>
+          <div class="counter"><span id="connectedCount">0</span> / <span id="expectedCount">0</span> подключено</div>
+        </div>
+        <div id="readiness" class="notready">Ожидание подключения студентов…</div>
+        <div id="teacherTimer" role="timer"></div>
+      </div>
+      <div class="group">
+        <div class="actions">
+          <button id="startBtn" disabled>Начать тест</button>
+          <button id="forceBtn" class="secondary">Начать принудительно</button>
+          <button id="resetBtn" class="danger">Сбросить</button>
+        </div>
+        <div id="questionInfo" class="muted" hidden></div>
+      </div>
+    </section>
+
+    <section class="card results-card" aria-labelledby="resultsHeading">
+      <h2 id="resultsHeading">Результаты</h2>
+      <div class="actions">
+        <button id="refreshResultsBtn" class="secondary">Обновить результаты</button>
+        <button id="exportReportBtn" disabled>Выгрузить отчёт DOCX</button>
+      </div>
+      <p id="reportStatus" class="muted" role="status">Отчёт станет доступен после завершения теста.</p>
+      <div class="results-scroll" role="region" aria-label="Таблица результатов" tabindex="0">
+        <table id="resultsTable">
+          <thead>
+            <tr><th scope="col">Студент</th><th scope="col">Отвечено</th><th scope="col">Правильно</th><th scope="col">Неправильно / без ответа</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
 
   <dialog class="qr-dialog" id="wifiQrDialog" aria-labelledby="wifiQrHeading">
     <h2 id="wifiQrHeading">Подключитесь к Wi-Fi control-test</h2>
@@ -75,61 +194,6 @@
     <p>После подключения откройте<br><a class="student-address" href="http://test.int:8000/" target="_blank" rel="noopener">http://test.int:8000/</a></p>
     <form method="dialog"><button type="submit">Закрыть</button></form>
   </dialog>
-
-  <div class="card">
-    <h2>Тест (формат GIFT)</h2>
-    <label for="giftFile">Файл теста (.gift или .txt)</label>
-    <input type="file" id="giftFile" accept=".gift,.txt" aria-describedby="uploadMessage" />
-    <p id="uploadMessage" role="status" style="line-height:1.5;">Выберите файл, затем нажмите «Загрузить тест».</p>
-    <button id="uploadBtn">Загрузить тест</button>
-    <div id="uploadStatus" style="margin-top:.5rem;">
-      <span class="badge missing" id="questionsBadge">Тест не загружен</span>
-    </div>
-  </div>
-
-  <div class="card">
-    <label for="questionSeconds">Время на один вопрос, секунд</label>
-    <input type="number" id="questionSeconds" min="1" max="3600" step="1" value="60" />
-    <button id="saveQuestionSeconds">Сохранить время</button>
-    <p style="line-height:1.5;">После ответа сразу открывается следующий вопрос. У каждого студента свой таймер. Без ответа по истечении времени — неправильно. Время можно менять до начала теста.</p>
-    <div id="teacherTimer" role="timer" style="font-size:1.2rem; font-variant-numeric:tabular-nums;"></div>
-  </div>
-
-  <div class="card">
-    <label for="expectedInput">Количество студентов в аудитории</label>
-    <input type="number" id="expectedInput" min="0" value="0" />
-    <button id="setBtn">Задать</button>
-  </div>
-
-  <div class="card">
-    <div class="counter">
-      <span id="connectedCount">0</span> <span>/ <span id="expectedCount">0</span> подключено</span>
-    </div>
-    <div id="readiness" class="notready">Ожидание подключения студентов…</div>
-    <button id="startBtn" disabled>Начать тест</button>
-    <button id="forceBtn" class="secondary">Начать принудительно</button>
-    <button id="resetBtn" class="danger">Сбросить</button>
-    <div id="questionInfo" style="margin-top:.75rem; color:#94a3b8;"></div>
-  </div>
-
-  <div class="card">
-    <h2>Подключённые студенты</h2>
-    <ul id="studentList"></ul>
-  </div>
-
-  <div class="card">
-    <h2>Результаты</h2>
-    <button id="refreshResultsBtn" class="secondary">Обновить результаты</button>
-    <button id="exportReportBtn" disabled>Выгрузить отчёт DOCX</button>
-    <p id="reportStatus" role="status">Отчёт станет доступен после завершения теста.</p>
-    <table id="resultsTable">
-      <thead>
-        <tr><th>Студент</th><th>Отвечено</th><th>Правильно</th><th>Неправильно / без ответа</th></tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </div>
-</div>
 
 <script>
 const wifiQrDialog = document.getElementById('wifiQrDialog');
