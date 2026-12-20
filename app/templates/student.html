@@ -1,66 +1,67 @@
 <!doctype html>
-<html lang="ru">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Тестирование · Control Test</title>
+  <title data-i18n="title">{{ strings.title[lang] }}</title>
   <link rel="stylesheet" href="/static/student.css">
   {% if request.query_params.get('from') == 'teacher' %}
   <link rel="stylesheet" href="/static/service-navigation.css">
   {% endif %}
-  <script src="/static/student.js" defer></script>
+  <script type="application/json" id="translations">{{ strings|tojson }}</script>
+  <script src="/static/student.js?v=languages1" defer></script>
 </head>
 <body>
 <div class="shell">
   <header class="site-header">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">CT</span><div>Control Test<div class="brand-subtitle">Тестирование в аудитории</div></div></div>
-    <div class="connection" id="connection" data-state="idle" role="status"><span class="dot" aria-hidden="true"></span><span id="connectionText">Локальная сеть</span></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">CT</span><div>Control Test<div class="brand-subtitle" data-i18n="classroom">{{ strings.classroom[lang] }}</div></div></div>
+    <div class="connection" id="connection" data-state="idle" role="status"><span class="dot" aria-hidden="true"></span><span id="connectionText" data-i18n="local">{{ strings.local[lang] }}</span></div>
   </header>
   <main>
     {% if request.query_params.get('from') == 'teacher' %}
-    <nav class="service-nav" aria-label="Возврат">
-      <a href="/teacher"><span aria-hidden="true">←</span>&nbsp;Панель преподавателя</a>
+    <nav class="service-nav" data-i18n-aria-label="back" aria-label="{{ strings.back[lang] }}">
+      <a href="/teacher"><span aria-hidden="true">←</span>&nbsp;<span data-i18n="teacher">{{ strings.teacher[lang] }}</span></a>
     </nav>
     {% endif %}
-    <div class="intro"><p class="eyebrow">Рабочее место студента</p><h1 id="pageTitle">Всё готово. Начнём?</h1><p class="muted" id="pageDescription">Представьтесь, чтобы присоединиться к тестированию.</p></div>
-    <div class="offline-banner" id="offlineBanner" hidden role="status"><p>Связь с сервером потеряна. Подключаемся снова…</p><button type="button" id="retryBtn">Повторить сейчас</button></div>
+    <div class="intro"><p class="eyebrow" data-i18n="student">{{ strings.student[lang] }}</p><h1 id="pageTitle" data-i18n="ready">{{ strings.ready[lang] }}</h1><p class="muted" id="pageDescription" data-i18n="intro">{{ strings.intro[lang] }}</p></div>
+    <div class="offline-banner" id="offlineBanner" hidden role="status"><p data-i18n="offline">{{ strings.offline[lang] }}</p><button type="button" id="retryBtn" data-i18n="retry">{{ strings.retry[lang] }}</button></div>
     <div class="layout">
       <section>
         <div class="card" id="joinPanel">
           <form id="joinForm">
-            <label class="section-label" for="nameInput">Фамилия и имя</label>
-            <input class="text-input" id="nameInput" name="name" type="text" placeholder="Например, Иванов Алексей" autocomplete="name" maxlength="100" required aria-describedby="nameHelp joinStatus">
-            <p class="helper" id="nameHelp">Так преподаватель увидит вас в списке участников.</p>
-            <div class="join-actions"><button class="primary" id="joinBtn" type="submit">Присоединиться</button><span class="small-note">Вопросы появятся после запуска теста преподавателем.</span></div>
+            <label class="section-label" for="nameInput" data-i18n="fullName">{{ strings.fullName[lang] }}</label>
+            <input class="text-input" id="nameInput" name="name" type="text" data-i18n-placeholder="example" placeholder="{{ strings.example[lang] }}" autocomplete="name" maxlength="100" required aria-describedby="nameHelp joinStatus">
+            <p class="helper" id="nameHelp" data-i18n="nameHelp">{{ strings.nameHelp[lang] }}</p>
+            <div class="join-actions"><button class="primary" id="joinBtn" type="submit" data-i18n="join">{{ strings.join[lang] }}</button><span class="small-note" data-i18n="when">{{ strings.when[lang] }}</span></div>
             <p class="notice" id="joinStatus" role="status"></p>
           </form>
         </div>
         <div class="card state-card" id="statePanel" hidden>
           <div class="state-icon" id="stateIcon" aria-hidden="true">○</div>
-          <h2 class="state-title" id="stateTitle" tabindex="-1">Вы в списке участников</h2>
-          <p class="state-copy" id="stateCopy">Ждём начала тестирования. Первый вопрос появится здесь автоматически.</p>
-          <button class="secondary" id="changeNameBtn" type="button">Изменить имя</button>
+          <h2 class="state-title" id="stateTitle" tabindex="-1" data-i18n="listed">{{ strings.listed[lang] }}</h2>
+          <p class="state-copy" id="stateCopy" data-i18n="wait">{{ strings.wait[lang] }}</p>
+          <button class="secondary" id="changeNameBtn" type="button" data-i18n="rename">{{ strings.rename[lang] }}</button>
         </div>
         <div class="card" id="questionPanel" hidden>
-          <div class="question-meta"><span id="progressText"></span><span id="questionType"></span><span id="questionTimer" role="timer" aria-label="Оставшееся время"></span></div>
-          <div class="progress-track" id="progressBar" role="progressbar" aria-label="Ход тестирования" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="question-meta"><span id="progressText"></span><span id="questionType"></span><span id="questionTimer" role="timer" data-i18n-aria-label="remaining" aria-label="{{ strings.remaining[lang] }}"></span></div>
+          <div class="progress-track" id="progressBar" role="progressbar" data-i18n-aria-label="progress" aria-label="{{ strings.progress[lang] }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
           <h2 class="question-title" id="questionTitle" tabindex="-1"></h2>
           <p class="question-copy" id="questionText"></p>
           <form id="answerForm">
-            <fieldset class="answers" id="answers"><legend id="answerHint">Выберите ответ</legend><div id="options"></div></fieldset>
-            <div class="question-actions"><p class="notice" id="answerStatus" role="status">Выберите ответ, затем нажмите кнопку.</p><button class="primary" id="sendBtn" type="submit" disabled>Отправить ответ</button></div>
+            <fieldset class="answers" id="answers"><legend id="answerHint" data-i18n="choose">{{ strings.choose[lang] }}</legend><div id="options"></div></fieldset>
+            <div class="question-actions"><p class="notice" id="answerStatus" role="status" data-i18n="hint">{{ strings.hint[lang] }}</p><button class="primary" id="sendBtn" type="submit" disabled data-i18n="submit">{{ strings.submit[lang] }}</button></div>
           </form>
         </div>
       </section>
       <aside class="card side-card" id="sideCard">
-        <div class="side-title">Участник</div><p class="student-name" id="studentName">Вы ещё не представились</p>
-        <div class="side-help"><hr class="side-line"><p class="side-note">Вопросы переключает преподаватель. Отвечайте в своём темпе до перехода к следующему вопросу.</p><p class="side-note">Оставайтесь в Wi-Fi сети аудитории. При потере связи страница попробует подключиться снова.</p></div>
+        <div class="side-title" data-i18n="participant">{{ strings.participant[lang] }}</div><p class="student-name" id="studentName" data-i18n="anonymous">{{ strings.anonymous[lang] }}</p>
+        <div class="side-help"><hr class="side-line"><p class="side-note" data-i18n="pace">{{ strings.pace[lang] }}</p><p class="side-note" data-i18n="wifi">{{ strings.wifi[lang] }}</p></div>
       </aside>
     </div>
   </main>
-  <footer class="footer"><span>Control Test</span><span>Локальное тестирование</span></footer>
+  <footer class="footer"><span>Control Test</span><span data-i18n="footer">{{ strings.footer[lang] }}</span></footer>
 </div>
-<noscript>Для прохождения теста включите JavaScript в браузере.</noscript>
+<noscript data-i18n="javascript">{{ strings.javascript[lang] }}</noscript>
 </body>
 </html>
