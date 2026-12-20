@@ -69,17 +69,36 @@ host-record=control-test.test,{gateway}
         iifname "{ap}" oifname "{wan}" ip saddr {network} counter accept
         iifname "{wan}" oifname "{ap}" ip daddr {network} ct state established,related counter accept
 '''
+    vpn_set = reply = proxy_input = warning = ''
+    if config.get('astra_hiddify'):
+        if str(gateway) != '10.10.10.1' or port != 8000:
+            raise ValueError('Astra warning service requires 10.10.10.1:8000')
+        dns += f'host-record=test.int,{gateway}\n'
+        dns += ''.join(f'address=/{d}/{gateway}\n' for d in sorted(set(blocked)))
+        reply = ''
+        if config.get('management_ip'):
+            mgmt = ipaddress.IPv4Address(config['management_ip'])
+            if mgmt not in network or mgmt in (network.network_address, network.broadcast_address) or start <= mgmt <= end or mgmt == gateway:
+                raise ValueError('Invalid AP management IP')
+            reply = f'        iifname "{ap}" ip saddr {mgmt} ct direction reply ct state established counter accept\n'
+            dns += 'dhcp-lease-max=256\n'
+        vpn_set = '    set vpn_proxy_ports { type inet_service; }\n'
+        proxy_input = f'        iifname "{ap}" ip saddr {network} ct status dnat tcp dport @vpn_proxy_ports counter accept\n'
+        warning = f'        iifname "{ap}" ip daddr {gateway} tcp dport 80 redirect to :8000 comment "control-test-ai-warning"\n'
+        allow += f'''        iifname "{ap}" oifname "tun0" ip saddr {network} counter accept
+        iifname "tun0" oifname "{ap}" ip daddr {network} ct state established,related counter accept
+'''
     nft = f'''# Generated; only owns table inet control_test.
 table inet control_test {{
-    chain input {{
+{vpn_set}    chain input {{
         type filter hook input priority -10; policy accept;
         iifname "{ap}" meta nfproto ipv6 counter drop
-        iifname "{ap}" udp sport 68 udp dport 67 counter accept
+{reply}        iifname "{ap}" udp sport 68 udp dport 67 counter accept
         iifname "{ap}" ip saddr != {network} counter drop
         iifname "{ap}" ip daddr {gateway} udp dport 53 counter accept
         iifname "{ap}" ip daddr {gateway} tcp dport {{ 53, {port} }} counter accept
         iifname "{ap}" ip daddr {gateway} icmp type echo-request counter accept
-        iifname "{ap}" counter drop
+{proxy_input}        iifname "{ap}" counter drop
     }}
     chain forward {{
         type filter hook forward priority -10; policy accept;
@@ -88,7 +107,7 @@ table inet control_test {{
     }}
     chain prerouting {{
         type nat hook prerouting priority -100; policy accept;
-        iifname "{ap}" meta nfproto ipv4 udp dport 53 redirect to :53
+{warning}        iifname "{ap}" meta nfproto ipv4 udp dport 53 redirect to :53
         iifname "{ap}" meta nfproto ipv4 tcp dport 53 redirect to :53
     }}
     chain postrouting {{

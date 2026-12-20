@@ -45,6 +45,17 @@ class GatewayTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     gateway.render(config, 'chatgpt.com')
 
+    def test_astra_profile(self):
+        files = gateway.render(self.config, 'chatgpt.com')
+        self.assertIn('interface=ens9\n', files['dnsmasq.conf'])
+        self.assertIn('dhcp-range=10.10.10.10,10.10.10.199,', files['dnsmasq.conf'])
+        self.assertIn('host-record=test.int,10.10.10.1', files['dnsmasq.conf'])
+        self.assertIn('vpn_proxy_ports', files['gateway.nft'])
+        self.assertIn('control-test-ai-warning', files['gateway.nft'])
+        self.assertIn('ip saddr 10.10.10.201 ct direction reply', files['gateway.nft'])
+        with self.assertRaises(ValueError):
+            gateway.render(dict(self.config, dhcp_end='10.10.10.201'), 'chatgpt.com')
+
     def test_domain_validation_and_normalization(self):
         for domain in ['https://chatgpt.com', 'ya.ru/ai', '*.openai.com', 'a..com', 'bad;domain.com', '']:
             with self.subTest(domain=domain), self.assertRaises(ValueError):

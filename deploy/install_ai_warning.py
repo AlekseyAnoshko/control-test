@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Configure local DNS sink and HTTP warning. HTTPS stays blocked (no TLS interception)."""
 from datetime import datetime
-import json
 import os
 from pathlib import Path
 import re
@@ -19,7 +18,8 @@ def main():
         raise SystemExit('Запустите через sudo python3 deploy/install_ai_warning.py')
     dns = Path('/etc/control-test-dnsmasq.conf')
     gateway = Path('/etc/control-test/gateway.nft')
-    interface = json.loads(Path('/etc/control-test/wifi.json').read_text())['interface']
+    interface = next((line.split('=', 1)[1].strip() for line in dns.read_text().splitlines()
+                      if line.startswith('interface=')), '')
     if not re.fullmatch(r'[a-zA-Z0-9_-]{1,15}', interface):
         raise SystemExit('Недопустимое имя интерфейса')
     # Retain domains added locally by the teacher as well as repository entries.
@@ -36,7 +36,9 @@ def main():
     for domain in sorted(domains):
         # local= prevents AAAA and other record types from leaking upstream.
         rules.extend((f'local=/{domain}/', f'address=/{domain}/10.10.10.1'))
-    rules.extend(('host-record=test.int,10.10.10.1', end))
+    if 'host-record=test.int,10.10.10.1' not in clean.splitlines():
+        rules.append('host-record=test.int,10.10.10.1')
+    rules.append(end)
     updated_dns = clean.rstrip() + '\n' + '\n'.join(rules) + '\n'
     rule = (f'        iifname "{interface}" ip daddr 10.10.10.1 '
             'tcp dport 80 redirect to :8000 comment "control-test-ai-warning"\n')
