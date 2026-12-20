@@ -1,0 +1,362 @@
+{
+  "title": {
+    "ru": "Тестирование · Control Test",
+    "en": "Quiz · Control Test",
+    "zh-CN": "测验 · Control Test"
+  },
+  "classroom": {
+    "ru": "Тестирование в аудитории",
+    "en": "Classroom quiz",
+    "zh-CN": "课堂测验"
+  },
+  "local": {
+    "ru": "Локальная сеть",
+    "en": "Local network",
+    "zh-CN": "本地网络"
+  },
+  "back": {
+    "ru": "Возврат",
+    "en": "Back",
+    "zh-CN": "返回"
+  },
+  "teacher": {
+    "ru": "Панель преподавателя",
+    "en": "Teacher dashboard",
+    "zh-CN": "教师控制台"
+  },
+  "student": {
+    "ru": "Рабочее место студента",
+    "en": "Student page",
+    "zh-CN": "学生端"
+  },
+  "ready": {
+    "ru": "Всё готово. Начнём?",
+    "en": "Ready to start?",
+    "zh-CN": "准备好了吗？"
+  },
+  "intro": {
+    "ru": "Представьтесь, чтобы присоединиться к тестированию.",
+    "en": "Enter your name to join the quiz.",
+    "zh-CN": "请输入姓名，加入测验。"
+  },
+  "offline": {
+    "ru": "Связь с сервером потеряна. Подключаемся снова…",
+    "en": "Connection lost. Reconnecting…",
+    "zh-CN": "与服务器的连接已断开，正在重新连接…"
+  },
+  "retry": {
+    "ru": "Повторить сейчас",
+    "en": "Retry now",
+    "zh-CN": "立即重试"
+  },
+  "fullName": {
+    "ru": "Фамилия и имя",
+    "en": "Full name",
+    "zh-CN": "姓名"
+  },
+  "example": {
+    "ru": "Например, Иванов Алексей",
+    "en": "For example, Alex Smith",
+    "zh-CN": "例如：张明"
+  },
+  "nameHelp": {
+    "ru": "Так преподаватель увидит вас в списке участников.",
+    "en": "Your teacher will see this name in the participant list.",
+    "zh-CN": "教师将在参与者名单中看到此姓名。"
+  },
+  "join": {
+    "ru": "Присоединиться",
+    "en": "Join quiz",
+    "zh-CN": "加入测验"
+  },
+  "when": {
+    "ru": "Вопросы появятся после запуска теста преподавателем.",
+    "en": "Questions will appear when your teacher starts the quiz.",
+    "zh-CN": "教师开始测验后，题目将自动显示。"
+  },
+  "listed": {
+    "ru": "Вы в списке участников",
+    "en": "You’re on the list",
+    "zh-CN": "你已加入测验"
+  },
+  "wait": {
+    "ru": "Ждём начала тестирования. Первый вопрос появится здесь автоматически.",
+    "en": "Waiting for the quiz to start. The first question will appear here automatically.",
+    "zh-CN": "正在等待测验开始。第一道题将自动显示在这里。"
+  },
+  "rename": {
+    "ru": "Изменить имя",
+    "en": "Change name",
+    "zh-CN": "修改姓名"
+  },
+  "remaining": {
+    "ru": "Оставшееся время",
+    "en": "Time remaining",
+    "zh-CN": "剩余时间"
+  },
+  "progress": {
+    "ru": "Ход тестирования",
+    "en": "Quiz progress",
+    "zh-CN": "测验进度"
+  },
+  "choose": {
+    "ru": "Выберите ответ",
+    "en": "Choose an answer",
+    "zh-CN": "请选择答案"
+  },
+  "hint": {
+    "ru": "Выберите ответ, затем нажмите кнопку.",
+    "en": "Enter or select your answer, then submit it.",
+    "zh-CN": "请填写或选择答案，然后提交。"
+  },
+  "submit": {
+    "ru": "Отправить ответ",
+    "en": "Submit answer",
+    "zh-CN": "提交答案"
+  },
+  "participant": {
+    "ru": "Участник",
+    "en": "Participant",
+    "zh-CN": "参与者"
+  },
+  "anonymous": {
+    "ru": "Вы ещё не представились",
+    "en": "Name not entered yet",
+    "zh-CN": "尚未填写姓名"
+  },
+  "pace": {
+    "ru": "Вопросы переключает преподаватель. Отвечайте в своём темпе до перехода к следующему вопросу.",
+    "en": "Your teacher controls when the next question appears. Submit your answer before moving on.",
+    "zh-CN": "教师控制答题进度。请在切换到下一题前提交答案。"
+  },
+  "wifi": {
+    "ru": "Оставайтесь в Wi-Fi сети аудитории. При потере связи страница попробует подключиться снова.",
+    "en": "Stay connected to the classroom Wi-Fi. This page will reconnect automatically if the connection drops.",
+    "zh-CN": "请保持连接教室的 Wi-Fi。连接中断后，页面会自动重连。"
+  },
+  "footer": {
+    "ru": "Локальное тестирование",
+    "en": "Local quiz",
+    "zh-CN": "本地测验"
+  },
+  "javascript": {
+    "ru": "Для прохождения теста включите JavaScript в браузере.",
+    "en": "Enable JavaScript in your browser to take the quiz.",
+    "zh-CN": "请在浏览器中启用 JavaScript 以参加测验。"
+  },
+  "connected": {
+    "ru": "Вы подключены",
+    "en": "You’re connected",
+    "zh-CN": "已连接"
+  },
+  "automatic": {
+    "ru": "Можно выдохнуть. Дальше всё появится автоматически.",
+    "en": "You’re all set. Questions will appear automatically.",
+    "zh-CN": "一切就绪，题目将自动显示。"
+  },
+  "waiting": {
+    "ru": "Ждём начала тестирования",
+    "en": "Waiting for the quiz to start",
+    "zh-CN": "等待测验开始"
+  },
+  "registered": {
+    "ru": "Вы в списке участников. Когда преподаватель начнёт тест, здесь появится первый вопрос.",
+    "en": "You’re on the list. The first question will appear when your teacher starts the quiz.",
+    "zh-CN": "你已加入测验。教师开始测验后，第一道题将自动显示。"
+  },
+  "finished": {
+    "ru": "Тест завершён",
+    "en": "Quiz complete",
+    "zh-CN": "测验已结束"
+  },
+  "thanks": {
+    "ru": "Спасибо за работу.",
+    "en": "Thank you for taking part.",
+    "zh-CN": "感谢参与。"
+  },
+  "done": {
+    "ru": "Вы закончили",
+    "en": "You’re done",
+    "zh-CN": "你已完成测验"
+  },
+  "results": {
+    "ru": "Тестирование завершено. Результаты доступны преподавателю.",
+    "en": "The quiz is over. Your teacher can view the results.",
+    "zh-CN": "测验已结束，教师可查看成绩。"
+  },
+  "timer": {
+    "ru": "Осталось: {seconds} с",
+    "en": "Time left: {seconds} s",
+    "zh-CN": "剩余 {seconds} 秒"
+  },
+  "expiredPending": {
+    "ru": "Время вышло. Проверяем подтверждение ответа…",
+    "en": "Time’s up. Checking whether your answer was saved…",
+    "zh-CN": "时间到。正在确认答案是否已保存…"
+  },
+  "expired": {
+    "ru": "Время вышло. Ответ не отправлен — вопрос засчитывается как неправильный.",
+    "en": "Time’s up. No answer was submitted, so this question counts as incorrect.",
+    "zh-CN": "时间到。未提交答案，本题计为答错。"
+  },
+  "think": {
+    "ru": "Время подумать",
+    "en": "Your turn",
+    "zh-CN": "请作答"
+  },
+  "read": {
+    "ru": "Прочитайте вопрос и отправьте свой ответ.",
+    "en": "Read the question and submit your answer.",
+    "zh-CN": "请阅读题目并提交答案。"
+  },
+  "number": {
+    "ru": "Вопрос {index} из {total}",
+    "en": "Question {index} of {total}",
+    "zh-CN": "第 {index} 题，共 {total} 题"
+  },
+  "short": {
+    "ru": "Короткий ответ",
+    "en": "Short answer",
+    "zh-CN": "简答题"
+  },
+  "boolean": {
+    "ru": "Верно / неверно",
+    "en": "True or false",
+    "zh-CN": "判断题"
+  },
+  "choice": {
+    "ru": "Выбор ответа",
+    "en": "Multiple choice",
+    "zh-CN": "选择题"
+  },
+  "question": {
+    "ru": "Вопрос",
+    "en": "Question",
+    "zh-CN": "题目"
+  },
+  "matching": {
+    "ru": "Соответствие",
+    "en": "Matching",
+    "zh-CN": "匹配题"
+  },
+  "matchHint": {
+    "ru": "Выберите соответствие для каждого пункта",
+    "en": "Choose a match for each item",
+    "zh-CN": "请为每一项选择对应的答案"
+  },
+  "select": {
+    "ru": "Выберите…",
+    "en": "Select…",
+    "zh-CN": "请选择…"
+  },
+  "type": {
+    "ru": "Введите свой ответ",
+    "en": "Type your answer",
+    "zh-CN": "请输入答案"
+  },
+  "answer": {
+    "ru": "Ваш ответ",
+    "en": "Your answer",
+    "zh-CN": "你的答案"
+  },
+  "many": {
+    "ru": "Выберите один или несколько вариантов",
+    "en": "Select one or more options",
+    "zh-CN": "请选择一个或多个选项"
+  },
+  "one": {
+    "ru": "Выберите один вариант",
+    "en": "Select one option",
+    "zh-CN": "请选择一个选项"
+  },
+  "yes": {
+    "ru": "Верно",
+    "en": "True",
+    "zh-CN": "正确"
+  },
+  "no": {
+    "ru": "Неверно",
+    "en": "False",
+    "zh-CN": "错误"
+  },
+  "savedWait": {
+    "ru": "Ответ сохранён. Ждём следующий вопрос.",
+    "en": "Answer saved. Waiting for the next question.",
+    "zh-CN": "答案已保存，正在等待下一题。"
+  },
+  "saved": {
+    "ru": "Ответ сохранён",
+    "en": "Answer saved",
+    "zh-CN": "答案已保存"
+  },
+  "connecting": {
+    "ru": "Подключаемся…",
+    "en": "Connecting…",
+    "zh-CN": "正在连接…"
+  },
+  "online": {
+    "ru": "На связи",
+    "en": "Connected",
+    "zh-CN": "已连接"
+  },
+  "lost": {
+    "ru": "Сервер создал новое подключение. Предыдущая сессия недоступна — сообщите преподавателю.",
+    "en": "A new session was created. Your previous session is unavailable. Please tell your teacher.",
+    "zh-CN": "已创建新会话，之前的会话已失效。请告知教师。"
+  },
+  "disconnected": {
+    "ru": "Нет связи",
+    "en": "Disconnected",
+    "zh-CN": "连接已断开"
+  },
+  "tab": {
+    "ru": "Тест открыт в другой вкладке. Закройте её перед повторным подключением.",
+    "en": "The quiz is open in another tab. Close that tab before reconnecting.",
+    "zh-CN": "测验已在其他标签页中打开。请先关闭该标签页，再重新连接。"
+  },
+  "joining": {
+    "ru": "Подключаемся к тестированию…",
+    "en": "Joining the quiz…",
+    "zh-CN": "正在加入测验…"
+  },
+  "pending": {
+    "ru": "Ожидаем подтверждение сервера…",
+    "en": "Waiting for server confirmation…",
+    "zh-CN": "正在等待服务器确认…"
+  },
+  "saving": {
+    "ru": "Сохраняем…",
+    "en": "Saving…",
+    "zh-CN": "正在保存…"
+  },
+  "checking": {
+    "ru": "Проверяем, сохранился ли ответ…",
+    "en": "Checking whether your answer was saved…",
+    "zh-CN": "正在确认答案是否已保存…"
+  },
+  "who": {
+    "ru": "Как вас представить?",
+    "en": "What’s your name?",
+    "zh-CN": "你叫什么名字？"
+  },
+  "identify": {
+    "ru": "Укажите фамилию и имя для списка участников.",
+    "en": "Enter your full name for the participant list.",
+    "zh-CN": "请填写姓名，以便加入参与者名单。"
+  },
+  "returning": {
+    "ru": "Возвращаемся к тесту",
+    "en": "Returning to the quiz",
+    "zh-CN": "正在返回测验"
+  },
+  "restoring": {
+    "ru": "Восстанавливаем подключение к серверу.",
+    "en": "Reconnecting to the server.",
+    "zh-CN": "正在重新连接服务器。"
+  },
+  "rejected": {
+    "ru": "Ответ не принят: время вышло, вопрос сменился или ответ не заполнен.",
+    "en": "Answer not accepted. Time expired, the question changed, or the answer was empty.",
+    "zh-CN": "答案未被接受。可能已超时、题目已切换或答案为空。"
+  }
+}
