@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
+import json
+from starlette.responses import StreamingResponse
 import logging
 from decimal import Decimal, InvalidOperation
 import re
@@ -246,6 +248,8 @@ def parse_gift(text: str) -> list[Question]:
 class AppState:
     def __init__(self) -> None:
         self.progress: dict[str, dict] = {}
+        self.language = "ru"
+        self.language_changed = asyncio.Event()
         self.expected: int = 0
         self.test_started: bool = False
         self.test_finished: bool = False
@@ -304,6 +308,7 @@ def reset_participants():
 async def notify_teachers() -> None:
     payload = {
         "type": "status",
+        "language": state.language,
         "connected": state.connected_count(),
         "expected": state.expected,
         "test_started": state.test_started,
@@ -414,14 +419,50 @@ async def ai_blocked_page():
     return ai_warning.response()
 
 
+STUDENT_STRINGS = json.loads((APP_DIR / "student_languages.json").read_text(encoding="utf-8"))
+
+
+@app.get("/api/student-language")
+async def language_events():
+    # Also serve students who have not yet submitted their names.
+    async def events():
+        last = None
+        while True:
+            changed = state.language_changed
+            if last != state.language:
+                last = state.language
+                yield f"data: {last}\n\n"
+            try:
+                await asyncio.wait_for(changed.wait(), 25)
+            except asyncio.TimeoutError:
+                yield ": keepalive\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+@app.post("/api/student-language/{language}")
+async def change_language(request: Request, language: str):
+    if not can_reset_penalties(request) or request.headers.get("X-Control-Test") != "teacher":
+        return Response(status_code=403)
+    if language not in ("ru", "en", "zh-CN"):
+        return Response(status_code=400)
+    if language != state.language:
+        state.language = language
+        state.language_changed.set()
+        state.language_changed = asyncio.Event()
+        await notify_teachers()
+    return {"language": language}
+
+
 @app.get("/", response_class=HTMLResponse)
 async def join_page(request: Request):
-    return templates.TemplateResponse(request, "student.html", {})
+    return templates.TemplateResponse(request, "student.html", {"strings": STUDENT_STRINGS, "lang": state.language}, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/teacher", response_class=HTMLResponse)
 async def teacher_page(request: Request):
-    return templates.TemplateResponse(request, "teacher.html", {})
+    return templates.TemplateResponse(request, "teacher.html", {"lang": state.language, "local_teacher": can_reset_penalties(request)})
 
 
 @app.get('/students', response_class=HTMLResponse)
@@ -477,7 +518,7 @@ async def enforce_wifi_access():
 
 @app.get("/test", response_class=HTMLResponse)
 async def test_page(request: Request):
-    return templates.TemplateResponse(request, "student.html", {})
+    return templates.TemplateResponse(request, "student.html", {"strings": STUDENT_STRINGS, "lang": state.language}, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/healthz")
