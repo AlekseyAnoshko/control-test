@@ -1,0 +1,35 @@
+#!/usr/bin/python3
+"""Refresh the local sing-box port set without reloading the ACL."""
+import json
+import subprocess
+
+def nft(*args, data=None, check=True):
+    return subprocess.run(['/usr/sbin/nft', *args], input=data, text=True,
+                          capture_output=True, timeout=15, check=check)
+
+table = nft('-j', 'list', 'table', 'inet', 'control_test', check=False)
+objects = json.loads(table.stdout)['nftables'] if table.returncode == 0 else []
+current = next((o['set'] for o in objects
+                if o.get('set', {}).get('name') == 'vpn_proxy_ports'), None)
+if current is None:
+    prefix = 'delete table inet control_test\n' if not table.returncode else ''
+    nft('-f', '-', data=prefix + 'include "/etc/control-test/gateway.nft"\n')
+    result = nft('-j', 'list', 'set', 'inet', 'control_test', 'vpn_proxy_ports')
+    current = next(o['set'] for o in json.loads(result.stdout)['nftables'] if 'set' in o)
+
+proxy = nft('-j', 'list', 'chain', 'inet', 'sing-box', 'prerouting', check=False)
+ports = set()
+if proxy.returncode == 0:
+    for obj in json.loads(proxy.stdout)['nftables']:
+        for expr in obj.get('rule', {}).get('expr', []):
+            redirect = expr.get('redirect')
+            if isinstance(redirect, dict):
+                port = redirect.get('port')
+                if type(port) is int and 1 <= port <= 65535:
+                    ports.add(port)
+if sorted(current.get('elem', [])) != sorted(ports):
+    commands = 'flush set inet control_test vpn_proxy_ports\n'
+    if ports:
+        values = ', '.join(map(str, sorted(ports)))
+        commands += 'add element inet control_test vpn_proxy_ports { ' + values + ' }\n'
+    nft('-f', '-', data=commands)

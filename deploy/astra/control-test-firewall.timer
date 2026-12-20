@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh Control Test firewall and Hiddify port
+
+[Timer]
+OnBootSec=5s
+OnUnitInactiveSec=3s
+AccuracySec=1s
+Unit=control-test-firewall.service
+
+[Install]
+WantedBy=timers.target

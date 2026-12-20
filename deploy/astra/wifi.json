@@ -1,0 +1,5 @@
+{
+  "interface": "wlx001d43501e71",
+  "control_socket": "/run/wpa_supplicant/wlx001d43501e71",
+  "lease_file": "/var/lib/misc/control-test-dnsmasq.leases"
+}

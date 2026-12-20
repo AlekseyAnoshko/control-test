@@ -36,7 +36,9 @@ def main():
     for domain in sorted(domains):
         # local= prevents AAAA and other record types from leaking upstream.
         rules.extend((f'local=/{domain}/', f'address=/{domain}/10.10.10.1'))
-    rules.extend(('host-record=test.int,10.10.10.1', end))
+    if 'host-record=test.int,10.10.10.1' not in clean.splitlines():
+        rules.append('host-record=test.int,10.10.10.1')
+    rules.append(end)
     updated_dns = clean.rstrip() + '\n' + '\n'.join(rules) + '\n'
     rule = (f'        iifname "{interface}" ip daddr 10.10.10.1 '
             'tcp dport 80 redirect to :8000 comment "control-test-ai-warning"\n')

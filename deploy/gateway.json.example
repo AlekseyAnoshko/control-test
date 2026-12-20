@@ -6,5 +6,9 @@
   "dhcp_end": "10.10.10.250",
   "mode": "block-ai",
   "web_port": 8000,
-  "dns_servers": ["1.1.1.1", "8.8.8.8"]
+  "dns_servers": [
+    "1.1.1.1",
+    "8.8.8.8"
+  ],
+  "astra_hiddify": true
 }

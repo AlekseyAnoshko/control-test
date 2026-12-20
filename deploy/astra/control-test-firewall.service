@@ -1,0 +1,7 @@
+[Unit]
+Description=Control Test firewall and Hiddify integration
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/control-test-firewall
