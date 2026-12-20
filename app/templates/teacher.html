@@ -100,6 +100,10 @@
     button, input::file-selector-button { min-height:44px; }
     th, td { padding-inline:4px; }
   }
+  #languages {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  #languages button {flex:1 1 auto;padding:10px 12px;background:#1e293b;color:#e2e8f0;border:1px solid #475569}
+  #languages button[aria-pressed=true] {background:#67e8f9;color:#082f49;border-color:#67e8f9}
+  #languages button[aria-pressed=true]::before {content:"✓ "}
 </style>
 </head>
 <body>
@@ -145,6 +149,7 @@
         <div class="connection-details group">
           <p><strong>1.</strong> Отсканируйте QR-код для подключения к Wi-Fi <strong>control-test</strong>. Пароль включён в код.</p>
           <p><strong>2.</strong> Откройте <a class="student-address" href="http://test.int:8000/" target="_blank" rel="noopener">http://test.int:8000/</a></p>
+          <p>Если имя недоступно, откройте <a class="student-address" href="http://10.10.10.1:8000/" target="_blank" rel="noopener">http://10.10.10.1:8000/</a></p>
           <p id="wifiQrMissing" class="muted" role="status" hidden>QR-код не найден. Сохраните изображение как app/static/control-test-wifi-qr.png на ноутбуке и обновите страницу.</p>
         </div>
       </div>
@@ -157,6 +162,15 @@
 
     <section class="card" aria-labelledby="sessionHeading">
       <h2 id="sessionHeading">Управление тестом</h2>
+      <div class="group">
+        <h3 id="languagesHeading">Язык страницы студентов</h3>
+        <div id="languages" role="group" aria-labelledby="languagesHeading">
+          {% for code, name in [('ru','Русский'), ('en','English'), ('zh-CN','简体中文')] %}
+          <button type="button" lang="{{ code }}" data-lang="{{ code }}" aria-pressed="{{ 'true' if code == lang else 'false' }}" {% if not local_teacher %}disabled{% endif %}>{{ name }}</button>
+          {% endfor %}
+        </div>
+        <div id="languageNote" class="muted" role="status">{% if local_teacher %}Для всей группы. Вопросы и ответы остаются на языке файла.{% else %}Менять язык можно на ноутбуке преподавателя.{% endif %}</div>
+      </div>
       <div class="group">
         <label for="expectedInput">Количество студентов в аудитории</label>
         <div class="actions">
@@ -200,10 +214,31 @@
     <h2 id="wifiQrHeading">Подключитесь к Wi-Fi control-test</h2>
     <img src="/static/control-test-wifi-qr.png" alt="Увеличенный QR-код подключения к Wi-Fi control-test" width="520" height="520">
     <p>После подключения откройте<br><a class="student-address" href="http://test.int:8000/" target="_blank" rel="noopener">http://test.int:8000/</a></p>
+          <p>Если имя недоступно, откройте <a class="student-address" href="http://10.10.10.1:8000/" target="_blank" rel="noopener">http://10.10.10.1:8000/</a></p>
     <form method="dialog"><button type="submit">Закрыть</button></form>
   </dialog>
 
 <script>
+const languageButtons = document.querySelectorAll('#languages button');
+function displayLanguage(lang) {
+  for (const button of languageButtons) button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
+}
+for (const button of languageButtons) button.onclick = async () => {
+  const note = document.getElementById('languageNote');
+  languageButtons.forEach(b => b.disabled = true);
+  try {
+    const response = await fetch('/api/student-language/' + button.dataset.lang,
+      {method:'POST', headers:{'X-Control-Test':'teacher'}});
+    if (!response.ok) throw new Error();
+    displayLanguage((await response.json()).language);
+    note.textContent = 'Для всей группы. Вопросы и ответы остаются на языке файла.';
+  } catch {
+    note.textContent = 'Не удалось изменить язык. Проверьте подключение и повторите.';
+  } finally {
+    languageButtons.forEach(b => b.disabled = false);
+  }
+};
+
 const wifiQrDialog = document.getElementById('wifiQrDialog');
 const wifiQrImage = document.getElementById('wifiQrImage');
 const enlargeWifiQr = document.getElementById('enlargeWifiQr');
@@ -252,6 +287,7 @@ setInterval(() => {
 function handleStatus(event) {
   const data = JSON.parse(event.data);
   if (data.type === 'status') {
+    displayLanguage(data.language);
     currentQuestionIndex = data.current_index;
     const reportStatus = data.report_status ?? (data.test_finished && !('report_status' in data) ? 'ready' : null);
     reportReady = reportStatus === 'ready';
